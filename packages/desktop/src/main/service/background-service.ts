@@ -124,12 +124,13 @@ const ensure = Effect.fn("BackgroundService.ensure")(function* (mode: Background
 const stop = Effect.fn("BackgroundService.stop")(function* () {
   const path = yield* Path.Path
   const reuse = !app.isPackaged && process.env.OPENCODE_DESKTOP_REUSE_SERVER === "1"
+  const isDev = CHANNEL === "dev"
 
   // A reused development server belongs to whoever started it.
   if (reuse) return
   const client = yield* Effect.promise(() => import("@opencode/client/service"))
   yield* Effect.logInfo("stopping v2 background service on quit")
-  yield* Effect.tryPromise(() => client.Service.stop({ file: serviceFile(path, false), pty: "clear" })).pipe(
+  yield* Effect.tryPromise(() => client.Service.stop({ file: serviceFile(path, false, isDev), pty: "clear" })).pipe(
     Effect.catch((error) => Effect.logError("failed to stop v2 background service on quit", { error })),
   )
 })
